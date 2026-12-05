@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Base Lunar Interactiva — Prototipo Fase 2</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        overflow: hidden;
+        background-color: #020308;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        color: #f1f5f9;
+      }
+      #hud {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 10;
+        background: rgba(10, 15, 28, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 10px;
+        padding: 14px 16px;
+        backdrop-filter: blur(6px);
+        max-width: 280px;
+      }
+      #hud h1 {
+        font-size: 1rem;
+        margin-bottom: 4px;
+      }
+      #hud p {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-bottom: 10px;
+      }
+      #model-select {
+        width: 100%;
+        padding: 7px 10px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      #status {
+        margin-top: 8px;
+        font-size: 0.78rem;
+        color: #fbbf24;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hud">
+      <h1>Base Lunar — Fase 2</h1>
+      <p>Clic izquierdo: rotar · Rueda: zoom · Clic derecho: mover</p>
+      <select id="model-select" aria-label="Seleccionar modelo GLB">
+        <option value="./public/export_glb/BaseLunar_Completa.glb">
+          Base Lunar Completa (4.0 MB)
+        </option>
+        <option value="./public/export_glb/Lander.glb">
+          Módulo de Aterrizaje (511 kB)
+        </option>
+        <option value="./public/export_glb/Rover.glb">
+          Rover Lunar (255 kB)
+        </option>
+      </select>
+      <div id="status">Cargando escena...</div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
