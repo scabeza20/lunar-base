@@ -62,11 +62,7 @@ export function loadGlbModel({
         if (child.name === "Lander_Root") {
           parts.lander = child;
         }
-        if (
-          child.name.toLowerCase().includes("antena") ||
-          child.name.toLowerCase().includes("dish") ||
-          child.name.toLowerCase().includes("parabol")
-        ) {
+        if (child.name === "Antena_Parabolica") {
           parts.antennaCandidates.push(child);
         }
       });
