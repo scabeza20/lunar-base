@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createSceneContext } from "./scene.js";
 import { loadGlbModel } from "./loader.js";
 import { createAnimationController } from "./animations.js";
+import { createInteractionController } from "./interactions.js";
 
 const { scene, camera, renderer, controls, dispose } = createSceneContext();
 const anim = createAnimationController();
@@ -9,11 +10,50 @@ const clock = new THREE.Clock();
 
 const statusEl = document.getElementById("status");
 const selectEl = document.getElementById("model-select");
+const inspectorEl = document.getElementById("inspector");
+const inspTitleEl = document.getElementById("insp-title");
+const inspSubEl = document.getElementById("insp-sub");
+const inspDescEl = document.getElementById("insp-desc");
+const btnLabWall = document.getElementById("btn-lab-wall");
+const btnResetCam = document.getElementById("btn-reset-cam");
+const btnFocus = document.getElementById("btn-focus");
+const btnCloseInsp = document.getElementById("btn-close-insp");
 
 let currentModel = null;
 let modelParts = null;
+let selectedPoint = null;
+
+function showInspector(picked) {
+  selectedPoint = picked.point;
+  inspTitleEl.textContent = picked.info.title;
+  inspSubEl.textContent = picked.info.subtitle;
+  inspDescEl.textContent = picked.info.description;
+  inspectorEl.classList.add("visible");
+}
+
+function hideInspector() {
+  selectedPoint = null;
+  inspectorEl.classList.remove("visible");
+}
+
+const interactions = createInteractionController({
+  camera,
+  controls,
+  domElement: renderer.domElement,
+  onSelectZone: (picked) => {
+    showInspector(picked);
+  },
+  onHoverZone: (info) => {
+    if (!inspectorEl.classList.contains("visible") && statusEl) {
+      statusEl.textContent = info
+        ? `Inspeccionar: ${info.title}`
+        : "Listo · Clic en un elemento · L: corte lab";
+    }
+  },
+});
 
 function handleLoadModel(url) {
+  hideInspector();
   if (statusEl) {
     statusEl.textContent = "Cargando modelo...";
   }
@@ -33,9 +73,10 @@ function handleLoadModel(url) {
     onLoaded: (root, parts) => {
       currentModel = root;
       modelParts = parts;
-      anim.setLabWallOpen(true); // Mantiene visible el corte transversal al cargar
+      anim.setLabWallOpen(true);
+      interactions.setTargetRoot(root);
       if (statusEl) {
-        statusEl.textContent = "Listo · Tecla L: corte lab · Espacio: pausa";
+        statusEl.textContent = "Listo · Clic en un elemento · L: corte lab";
       }
     },
     onError: (error) => {
@@ -48,14 +89,34 @@ function handleLoadModel(url) {
   });
 }
 
+function handleToggleLabWall() {
+  const isOpen = anim.toggleLabWall();
+  if (statusEl) {
+    statusEl.textContent = isOpen
+      ? "Laboratorio: corte abierto"
+      : "Laboratorio: pared cerrada";
+  }
+}
+
+if (btnLabWall) btnLabWall.addEventListener("click", handleToggleLabWall);
+if (btnResetCam) {
+  btnResetCam.addEventListener("click", () => {
+    hideInspector();
+    interactions.resetOverviewCamera();
+  });
+}
+if (btnFocus) {
+  btnFocus.addEventListener("click", () => {
+    if (selectedPoint) {
+      interactions.focusOnPoint(selectedPoint, 11);
+    }
+  });
+}
+if (btnCloseInsp) btnCloseInsp.addEventListener("click", hideInspector);
+
 window.addEventListener("keydown", (e) => {
   if (e.code === "KeyL") {
-    const isOpen = anim.toggleLabWall();
-    if (statusEl) {
-      statusEl.textContent = isOpen
-        ? "Laboratorio: corte abierto"
-        : "Laboratorio: pared cerrada";
-    }
+    handleToggleLabWall();
   } else if (e.code === "Space") {
     e.preventDefault();
     const paused = !anim.isPaused();
@@ -65,6 +126,8 @@ window.addEventListener("keydown", (e) => {
         ? "Animaciones en pausa"
         : "Animaciones activas";
     }
+  } else if (e.code === "Escape") {
+    hideInspector();
   }
 });
 
@@ -81,9 +144,13 @@ function animate() {
   const elapsed = clock.getElapsedTime();
 
   anim.update(delta, elapsed, modelParts);
+  interactions.update(delta);
   controls.update();
   renderer.render(scene, camera);
 }
 animate();
 
-window.addEventListener("beforeunload", dispose);
+window.addEventListener("beforeunload", () => {
+  interactions.dispose();
+  dispose();
+});

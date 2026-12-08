@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Base Lunar Interactiva — Prototipo Fase 2</title>
+    <title>Base Lunar Interactiva — Fase 3</title>
     <style>
       * {
         box-sizing: border-box;
@@ -24,19 +24,19 @@
         top: 16px;
         left: 16px;
         z-index: 10;
-        background: rgba(10, 15, 28, 0.82);
+        background: rgba(10, 15, 28, 0.84);
         border: 1px solid rgba(148, 163, 184, 0.25);
         border-radius: 10px;
         padding: 14px 16px;
         backdrop-filter: blur(6px);
-        max-width: 280px;
+        width: 295px;
       }
       #hud h1 {
         font-size: 1rem;
         margin-bottom: 4px;
       }
       #hud p {
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         color: #94a3b8;
         margin-bottom: 10px;
       }
@@ -47,34 +47,98 @@
         border: 1px solid #334155;
         background: #0f172a;
         color: #f8fafc;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
         cursor: pointer;
       }
       #status {
         margin-top: 8px;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         color: #fbbf24;
+      }
+      .btn-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      button {
+        flex: 1;
+        padding: 6px 8px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #f8fafc;
+        font-size: 0.78rem;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+      button:hover {
+        background: #334155;
+      }
+      #inspector {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 10;
+        background: rgba(10, 15, 28, 0.88);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 10px;
+        padding: 14px 16px;
+        backdrop-filter: blur(6px);
+        width: 300px;
+        display: none;
+      }
+      #inspector.visible {
+        display: block;
+      }
+      #insp-title {
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: #f8fafc;
+        margin-bottom: 2px;
+      }
+      #insp-sub {
+        font-size: 0.74rem;
+        color: #60a5fa;
+        margin-bottom: 8px;
+      }
+      #insp-desc {
+        font-size: 0.8rem;
+        color: #cbd5e1;
+        line-height: 1.4;
+        margin-bottom: 10px;
       }
     </style>
   </head>
   <body>
     <div id="hud">
-      <h1>Base Lunar — Fase 2</h1>
-      <p>Clic izquierdo: rotar · Rueda: zoom · Clic derecho: mover</p>
+      <h1>Base Lunar — Fase 3</h1>
+      <p>Clic en elementos para inspeccionar · L: corte lab · Espacio: pausa</p>
       <select id="model-select" aria-label="Seleccionar modelo GLB">
-        <option value="./public/export_glb/BaseLunar_Completa.glb">
+        <option value="/export_glb/BaseLunar_Completa.glb">
           Base Lunar Completa (4.0 MB)
         </option>
-        <option value="./public/export_glb/Lander.glb">
+        <option value="/export_glb/Lander.glb">
           Módulo de Aterrizaje (511 kB)
         </option>
-        <option value="./public/export_glb/Rover.glb">
-          Rover Lunar (255 kB)
-        </option>
+        <option value="/export_glb/Rover.glb">Rover Lunar (255 kB)</option>
       </select>
+      <div class="btn-row">
+        <button id="btn-lab-wall" type="button">Corte Lab (L)</button>
+        <button id="btn-reset-cam" type="button">Vista General</button>
+      </div>
       <div id="status">Cargando escena...</div>
     </div>
 
-    <script type="module" src="src/main.js"></script>
+    <aside id="inspector" aria-live="polite">
+      <div id="insp-title"></div>
+      <div id="insp-sub"></div>
+      <div id="insp-desc"></div>
+      <div class="btn-row">
+        <button id="btn-focus" type="button">Enfocar</button>
+        <button id="btn-close-insp" type="button">Cerrar</button>
+      </div>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
