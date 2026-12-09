@@ -55,6 +55,10 @@
         font-size: 0.76rem;
         color: #fbbf24;
       }
+      #btn-toggle-hud {
+        width: 100%;
+        margin-top: 8px;
+      }
       .btn-row {
         display: flex;
         gap: 8px;
@@ -140,8 +144,39 @@
           🦇 Señal JL
         </button>
       </div>
+      <button
+        id="btn-toggle-hud"
+        type="button"
+        aria-controls="hud"
+        aria-expanded="true"
+        title="Ocultar menú (H)"
+      >
+        Ocultar controles
+      </button>
       <div id="status">Cargando escena...</div>
     </div>
+
+    <button
+      id="btn-show-hud"
+      type="button"
+      hidden
+      style="
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 10;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: rgba(10, 15, 28, 0.88);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        backdrop-filter: blur(6px);
+      "
+      aria-controls="hud"
+      aria-expanded="false"
+      title="Mostrar menú (H)"
+    >
+      ☰ Menú
+    </button>
 
     <aside id="inspector" aria-live="polite">
       <div id="insp-title"></div>

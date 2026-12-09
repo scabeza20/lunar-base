@@ -22,6 +22,28 @@ const btnLabWall = document.getElementById("btn-lab-wall");
 const btnResetCam = document.getElementById("btn-reset-cam");
 const btnFocus = document.getElementById("btn-focus");
 const btnCloseInsp = document.getElementById("btn-close-insp");
+const hudEl = document.getElementById("hud");
+const btnToggleHud = document.getElementById("btn-toggle-hud");
+const btnShowHud = document.getElementById("btn-show-hud");
+
+function setHudVisible(visible) {
+  if (!hudEl) return;
+  hudEl.hidden = !visible;
+  if (btnShowHud) {
+    btnShowHud.hidden = visible;
+    btnShowHud.setAttribute("aria-expanded", String(visible));
+  }
+  if (btnToggleHud) {
+    btnToggleHud.setAttribute("aria-expanded", String(visible));
+  }
+}
+
+if (btnToggleHud) {
+  btnToggleHud.addEventListener("click", () => setHudVisible(false));
+}
+if (btnShowHud) {
+  btnShowHud.addEventListener("click", () => setHudVisible(true));
+}
 
 let currentModel = null;
 let modelParts = null;
@@ -149,6 +171,9 @@ window.addEventListener("keydown", (e) => {
     }
   } else if (e.code === "Escape") {
     hideInspector();
+  } else if (e.code === "KeyH") {
+    const isHidden = hudEl?.hidden ?? false;
+    setHudVisible(isHidden);
   }
 });
 
