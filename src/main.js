@@ -3,9 +3,13 @@ import { createSceneContext } from "./scene.js";
 import { loadGlbModel } from "./loader.js";
 import { createAnimationController } from "./animations.js";
 import { createInteractionController } from "./interactions.js";
+import { createParodyController } from "./parody.js";
 
 const { scene, camera, renderer, controls, dispose } = createSceneContext();
 const anim = createAnimationController();
+const parody = createParodyController(scene);
+const btnFire = document.getElementById("btn-fire");
+const btnJlSignal = document.getElementById("btn-jl-signal");
 const clock = new THREE.Clock();
 
 const statusEl = document.getElementById("status");
@@ -75,8 +79,25 @@ function handleLoadModel(url) {
       modelParts = parts;
       anim.setLabWallOpen(true);
       interactions.setTargetRoot(root);
+      parody.resetAll();
+      parody.syncDomePosition(root);
       if (statusEl) {
         statusEl.textContent = "Listo · Clic en un elemento · L: corte lab";
+      }
+      if (btnFire) {
+        btnFire.addEventListener("click", () => {
+          parody.triggerFire();
+          if (statusEl)
+            statusEl.textContent = "¡Alerta! Incendio en cúpula presurizada";
+        });
+      }
+      if (btnJlSignal) {
+        btnJlSignal.addEventListener("click", () => {
+          parody.triggerSignal();
+          if (statusEl)
+            statusEl.textContent =
+              "Señal JL activada · Superman en camino desde la Atalaya";
+        });
       }
     },
     onError: (error) => {
@@ -144,6 +165,7 @@ function animate() {
   const elapsed = clock.getElapsedTime();
 
   anim.update(delta, elapsed, modelParts);
+  parody.update(delta, elapsed);
   interactions.update(delta);
   controls.update();
   renderer.render(scene, camera);
